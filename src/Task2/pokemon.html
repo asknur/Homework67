@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информация о покемоне</title>
+</head>
+<body>
+<h1 id="pokemon-name"></h1>
+<div id="abilities"></div>
+
+<script>
+    let urlParams = new URLSearchParams(window.location.search);
+    let name = urlParams.get('name');
+
+    if (name) {
+        let xhr = new XMLHttpRequest();
+        xhr.onload = function () {
+            let data = JSON.parse(xhr.response);
+            document.getElementById('pokemon-name').innerText = data.name;
+
+            let html = '<p>Вес: ' + data.weight + '</p>';
+
+            html += '<p>Способности:</p><ul>';
+            data.abilities.forEach(function (a) {html += '<li>' + a.ability.name + '</li>';});
+
+            html += '</ul>';
+
+            html += '<p>Типы:</p><ul>';
+            data.types.forEach(function (t) {html += '<li>' + t.type.name + '</li>';});
+
+            html += '</ul>';
+
+            document.getElementById('abilities').innerHTML = html;
+        };
+
+        xhr.open('GET', 'https://pokeapi.co/api/v2/pokemon/' + name);
+        xhr.send();
+    }
+</script>
+</body>
+</html>
